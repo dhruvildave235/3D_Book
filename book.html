@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Large Flip Book</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            max-width: 700px;
+        }
+
+        .book-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 1200px;
+            perspective: 2000px;
+        }
+
+        /* Book - Larger Size */
+        .book {
+            position: relative;
+            width: 600px;
+            height: 800px;
+            transition: transform 0.5s;
+        }
+
+        .paper {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            perspective: 2000px;
+            transition: transform 0.5s;
+        }
+
+        .front,
+        .back {
+            background-color: white;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-origin: left;
+            transition: transform 0.5s;
+            border-radius: 0 15px 15px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .front {
+            z-index: 1;
+            backface-visibility: hidden;
+            border-left: 5px solid #f8f8f8;
+            box-shadow: 8px 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .back {
+            z-index: 0;
+            box-shadow: -8px 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .front-content,
+        .back-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .back-content {
+            transform: rotateY(180deg);
+        }
+
+        /* Page content styling */
+        .page-title {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            color: #333;
+            font-weight: 700;
+        }
+
+        .page-content {
+            font-size: 1.4rem;
+            line-height: 1.7;
+            color: #555;
+            margin-bottom: 30px;
+            max-width: 90%;
+        }
+
+        .page-image {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 20px 0;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            border: 5px solid #f0f0f0;
+        }
+
+        .page-number {
+            position: absolute;
+            bottom: 20px;
+            font-size: 1.2rem;
+            color: #888;
+            font-weight: 500;
+        }
+
+        /* Paper flip effect */
+        .flipped .front,
+        .flipped .back {
+            transform: rotateY(-180deg);
+        }
+
+        /* Controller Buttons */
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 50px;
+            gap: 40px;
+        }
+
+        button {
+            border: none;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 18px 35px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #6e8efb;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+            background-color: #fff;
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Page counter */
+        .page-counter {
+            margin-top: 30px;
+            color: white;
+            font-size: 1.5rem;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            font-weight: 500;
+        }
+
+        /* Paper stack order */
+        #p1 {
+            z-index: 3;
+        }
+
+        #p2 {
+            z-index: 2;
+        }
+
+        #p3 {
+            z-index: 1;
+        }
+
+        /* Responsive design */
+        @media (max-width: 1200px) {
+            .book {
+                width: 500px;
+                height: 700px;
+            }
+            
+            .page-title {
+                font-size: 2.2rem;
+            }
+            
+            .page-content {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .book {
+                width: 400px;
+                height: 600px;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .page-title {
+                font-size: 1.8rem;
+            }
+            
+            .page-content {
+                font-size: 1.1rem;
+            }
+            
+            button {
+                padding: 15px 25px;
+                font-size: 1.1rem;
+            }
+            
+            .page-image {
+                width: 180px;
+                height: 180px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .book {
+                width: 320px;
+                height: 500px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .header p {
+                font-size: 1.1rem;
+            }
+            
+            button {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+            
+            .page-title {
+                font-size: 1.6rem;
+            }
+            
+            .page-content {
+                font-size: 1rem;
+            }
+            
+            .page-image {
+                width: 150px;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Large Flip Book</h1>
+        <p>Enjoy reading through this larger interactive book with smooth page flip animations</p>
+    </div>
+
+    <div class="book-container">
+        <!-- Book -->
+        <div id="book" class="book">
+            <!-- Paper 1 -->
+            <div id="p1" class="paper">
+                <div class="front">
+                    <div id="f1" class="front-content">
+                        <h2 class="page-title">The Art of Reading</h2>
+                        <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=700&q=80" class="page-image" alt="Book">
+                        <p class="page-content">Books are a uniquely portable magic. Open this one to begin your journey.</p>
+                        <span class="page-number">Page 1</span>
+                    </div>
+                </div>
+                <div class="back">
+                    <div id="b1" class="back-content">
+                        <h2 class="page-title">The Power of Stories</h2>
+                        <p class="page-content">Stories have been used for centuries to share knowledge, preserve culture, and inspire imagination.</p>
+                        <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=700&q=80" class="page-image" alt="Plot">
+                        <span class="page-number">Page 2</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Paper 2 -->
+            <div id="p2" class="paper">
+                <div class="front">
+                    <div id="f2" class="front-content">
+                        <h2 class="page-title">The Journey Begins</h2>
+                        <p class="page-content">Every story starts with a first step. This journey will take you through lands of imagination and discovery.</p>
+                        <img src="https://images.unsplash.com/photo-1457364887197-9150188c107b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=700&q=80" class="page-image" alt="Journey">
+                        <span class="page-number">Page 3</span>
+                    </div>
+                </div>
+                <div class="back">
+                    <div id="b2" class="back-content">
+                        <h2 class="page-title">Facing Challenges</h2>
+                        <p class="page-content">The path isn't always easy, but challenges help us grow and become stronger than we were before.</p>
+                        <img src="https://images.unsplash.com/photo-1539650116579-313119e6f2d9?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=700&q=80" class="page-image" alt="Challenge">
+                        <span class="page-number">Page 4</span>
+                    </div>
+                </div>
+            </div>
+            <div id="p2" class="paper">
+                <div class="front">
+                    <div id="f2" class="front-content">
+                        <h2 class="page-title">The Journey Begins</h2>
+                        <p class="page-content">Every story starts with a first step. This journey will take you through lands of imagination and discovery.</p>
+                        <img src="https://images.unsplash.com/photo-1457364887197-9150188c107b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=700&q=80" class="page-image" alt="Journey">
+                        <span class="page-number">Page 3</span>
+                    </div>
+                </div>
+                <div class="back">
+                    <div id="b2" class="back-content">
+                        <h2 class="page-title">Facing Challenges</h2>
+                        <p class="page-content">The path isn't always easy, but challenges help us grow and become stronger than we were before.</p>
+                        <img src="https://images.unsplash.com/photo-1539650116579-313119e6f2d9?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=700&q=80" class="page-image" alt="Challenge">
+                        <span class="page-number">Page 4</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Paper 3 -->
+            <div id="p3" class="paper">
+                <div class="front">
+                    <div id="f3" class="front-content">
+                        <h2 class="page-title">Discovering Wisdom</h2>
+                        <p class="page-content">Through our experiences, we gain wisdom and understanding that shapes who we become.</p>
+                        <img src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=700&q=80" class="page-image" alt="Resolution">
+                        <span class="page-number">Page 5</span>
+                    </div>
+                </div>
+                <div class="back">
+                    <div id="b3" class="back-content">
+                        <h2 class="page-title">The End & New Beginnings</h2>
+                        <p class="page-content">Every ending is just a new beginning in disguise. The story continues long after the last page is turned.</p>
+                        <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=700&q=80" class="page-image" alt="The End">
+                        <span class="page-number">Page 6</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prev-btn">
+            <i class="fas fa-arrow-circle-left"></i> Previous Page
+        </button>
+        <button id="next-btn">
+            Next Page <i class="fas fa-arrow-circle-right"></i>
+        </button>
+    </div>
+
+    <div class="page-counter">
+        Page <span id="current-page">1</span> of <span id="total-pages">6</span>
+    </div>
+
+    <script>
+        // References to DOM Elements
+        const prevBtn = document.querySelector("#prev-btn");
+        const nextBtn = document.querySelector("#next-btn");
+        const book = document.querySelector("#book");
+        const currentPageEl = document.querySelector("#current-page");
+        const totalPagesEl = document.querySelector("#total-pages");
+
+        const paper1 = document.querySelector("#p1");
+        const paper2 = document.querySelector("#p2");
+        const paper3 = document.querySelector("#p3");
+
+        // Event Listener
+        prevBtn.addEventListener("click", goPrevPage);
+        nextBtn.addEventListener("click", goNextPage);
+
+        // Business Logic
+        let currentLocation = 1;
+        const numOfPapers = 3;
+        const maxLocation = numOfPapers * 2; // 6 pages (3 papers with 2 sides each)
+        
+        // Set total pages
+        totalPagesEl.textContent = maxLocation;
+
+        function updateButtonState() {
+            if (currentLocation <= 1) {
+                prevBtn.disabled = true;
+            } else {
+                prevBtn.disabled = false;
+            }
+            
+            if (currentLocation >= maxLocation) {
+                nextBtn.disabled = true;
+            } else {
+                nextBtn.disabled = false;
+            }
+            
+            // Update page counter
+            currentPageEl.textContent = currentLocation;
+        }
+
+        function openBook() {
+            book.style.transform = "translateX(50%)";
+        }
+
+        function closeBook(isAtBeginning) {
+            if(isAtBeginning) {
+                book.style.transform = "translateX(0%)";
+            } else {
+                book.style.transform = "translateX(100%)";
+            }
+        }
+
+        function goNextPage() {
+            if(currentLocation < maxLocation) {
+                switch(currentLocation) {
+                    case 1:
+                        openBook();
+                        paper1.classList.add("flipped");
+                        paper1.style.zIndex = 1;
+                        break;
+                    case 2:
+                        paper2.classList.add("flipped");
+                        paper2.style.zIndex = 2;
+                        break;
+                    case 3:
+                        paper3.classList.add("flipped");
+                        paper3.style.zIndex = 3;
+                        break;
+                    case 4:
+                        closeBook(false);
+                        break;
+                    case 5:
+                        closeBook(false);
+                        break;
+                }
+                currentLocation++;
+                updateButtonState();
+            }
+        }
+
+        function goPrevPage() {
+            if(currentLocation > 1) {
+                switch(currentLocation) {
+                    case 2:
+                        closeBook(true);
+                        paper1.classList.remove("flipped");
+                        paper1.style.zIndex = 3;
+                        break;
+                    case 3:
+                        paper2.classList.remove("flipped");
+                        paper2.style.zIndex = 2;
+                        break;
+                    case 4:
+                        paper3.classList.remove("flipped");
+                        paper3.style.zIndex = 1;
+                        break;
+                    case 5:
+                        openBook();
+                        break;
+                    case 6:
+                        openBook();
+                        break;
+                }
+                currentLocation--;
+                updateButtonState();
+            }
+        }
+
+        // Initialize button state
+        updateButtonState();
+    </script>
+</body>
+</html>
